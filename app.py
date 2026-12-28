@@ -34,7 +34,7 @@ if __name__ == "__main__":
                 if not cover_url:
                     cover_url = get_track_cover(result.artist, result.song)
                 
-                position = get_chart_position(result.artist, result.song, channel=CHANNEL)
+                position = get_chart_position(result, channel=CHANNEL)
                 
                 # Generate the composite image (without a cover only the background is shown)
                 output_path = create_now_playing_image(result.artist, result.song, cover_url, position=position)
