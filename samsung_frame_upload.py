@@ -9,8 +9,6 @@ from samsungtvws import exceptions
 # Disable SSL warnings for local Samsung TV with self-signed certificate
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-logging.basicConfig(level=logging.INFO)
-
 
 async def check_artmode_async(tv_ip):
     """
@@ -172,6 +170,8 @@ def upload_to_samsung_frame(tv_ip, image_path, matte="none", matte_color="black"
 if __name__ == "__main__":
     # Test upload
     import sys
+    
+    logging.basicConfig(level=logging.INFO)
     
     if len(sys.argv) < 3:
         print("Usage: python samsung_frame_upload.py <tv_ip> <image_path>")
