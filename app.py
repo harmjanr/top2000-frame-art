@@ -2,6 +2,7 @@ import logging
 import time
 import os
 from now_playing import get_now_playing
+from chart_position import get_chart_position
 from track_cover import get_track_cover
 from image_generator import create_now_playing_image
 from samsung_frame_upload import upload_to_samsung_frame, check_artmode
@@ -33,8 +34,10 @@ if __name__ == "__main__":
                 if not cover_url:
                     cover_url = get_track_cover(result.artist, result.song)
                 
+                position = get_chart_position(result.artist, result.song, channel=CHANNEL)
+                
                 # Generate the composite image (without a cover only the background is shown)
-                output_path = create_now_playing_image(result.artist, result.song, cover_url)
+                output_path = create_now_playing_image(result.artist, result.song, cover_url, position=position)
                 
                 # Upload to Samsung Frame TV
                 upload_to_samsung_frame(TV_IP, output_path)

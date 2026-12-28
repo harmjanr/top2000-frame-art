@@ -29,6 +29,7 @@ RUN pip3 install --no-cache-dir --upgrade pip setuptools wheel && \
 # Copy application files
 COPY app.py .
 COPY now_playing.py .
+COPY chart_position.py .
 COPY track_cover.py .
 COPY image_generator.py .
 COPY samsung_frame_upload.py .
