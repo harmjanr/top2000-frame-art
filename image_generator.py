@@ -39,7 +39,7 @@ def load_album_cover(cover_url, height):
     return album_cover.resize((width, height), Image.LANCZOS)
 
 
-def create_now_playing_image(artist, title, cover_url, output_path=None):
+def create_now_playing_image(artist, title, cover_url, output_path=None, position=None):
     """
     Creates a composite image with album cover as background, logo on top right,
     and artist/title text at the bottom center.
@@ -49,6 +49,7 @@ def create_now_playing_image(artist, title, cover_url, output_path=None):
         title (str): The song title
         cover_url (str): URL of the album cover image, or None to show only the background
         output_path (str): Path where to save the output image (defaults to resources/now_playing.jpg)
+        position (str): Top 2000 position to show before the artist, or None to leave it out
     
     Returns:
         str: Path to the saved image
@@ -140,6 +141,8 @@ def create_now_playing_image(artist, title, cover_url, output_path=None):
     
     # Add text in the red bar
     text = f"{artist} - {title}"
+    if position:
+        text = f"#{position} {text}"
     
     # Try to load a bold font to calculate text height
     try:

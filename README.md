@@ -7,6 +7,7 @@ Display NPO Radio 2 now playing artwork on your Samsung Frame TV as a Home Assis
 - Monitors NPO Radio 2 for currently playing tracks
 - Fetches album artwork from Last.fm
 - Shows the background with artist and title when no artwork is found
+- Shows the Top 2000 position in front of the artist and title when NPO provides one
 - Generates beautiful composite images with station branding
 - Automatically uploads to Samsung Frame TV
 - Configurable check interval, last.fm API key and Frame TV IP Address
@@ -78,6 +79,7 @@ top2000-frame-art/
 ├── run.sh               # Addon entry point script
 ├── app.py               # Main application loop
 ├── now_playing.py       # NPO Radio API integration
+├── chart_position.py    # Top 2000 position lookup
 ├── track_cover.py       # Last.fm cover art fetching
 ├── image_generator.py   # Composite image creation
 ├── samsung_frame_upload.py  # Samsung Frame TV integration
