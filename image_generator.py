@@ -1,3 +1,4 @@
+import logging
 import requests
 from PIL import Image, ImageDraw, ImageFont
 from io import BytesIO
@@ -11,6 +12,33 @@ BACKGROUND_IMAGE = os.path.join(OUTPUT_DIR, "background_cafe.jpg")
 DEFAULT_OUTPUT = os.path.join(OUTPUT_DIR, "now_playing.jpg")
 
 
+def load_album_cover(cover_url, height):
+    """
+    Downloads an album cover and scales it to the given height.
+    
+    Args:
+        cover_url (str): URL of the album cover image
+        height (int): Height in pixels to scale the cover to
+    
+    Returns:
+        Image: The scaled album cover
+    """
+    response = requests.get(cover_url)
+    response.raise_for_status()
+    album_cover = Image.open(BytesIO(response.content))
+    
+    # Convert RGBA to RGB if necessary
+    if album_cover.mode == 'RGBA':
+        # Create a white background for transparent images
+        rgb_cover = Image.new('RGB', album_cover.size, (255, 255, 255))
+        rgb_cover.paste(album_cover, mask=album_cover.split()[3])
+        album_cover = rgb_cover
+    
+    # Scale to the requested height while maintaining aspect ratio
+    width = int(height * album_cover.width / album_cover.height)
+    return album_cover.resize((width, height), Image.LANCZOS)
+
+
 def create_now_playing_image(artist, title, cover_url, output_path=None):
     """
     Creates a composite image with album cover as background, logo on top right,
@@ -19,7 +47,7 @@ def create_now_playing_image(artist, title, cover_url, output_path=None):
     Args:
         artist (str): The artist name
         title (str): The song title
-        cover_url (str): URL of the album cover image
+        cover_url (str): URL of the album cover image, or None to show only the background
         output_path (str): Path where to save the output image (defaults to resources/now_playing.jpg)
     
     Returns:
@@ -64,27 +92,15 @@ def create_now_playing_image(artist, title, cover_url, output_path=None):
     # Create base image with background
     img = background.copy()
     
-    # Download album cover
-    response = requests.get(cover_url)
-    album_cover = Image.open(BytesIO(response.content))
+    # Place the album cover; without one the background stays fully visible
+    if cover_url:
+        try:
+            album_cover = load_album_cover(cover_url, HEIGHT)
+            # Center the album cover horizontally
+            img.paste(album_cover, ((WIDTH - album_cover.width) // 2, 0))
+        except Exception as e:
+            logging.error(f"Could not load album cover, showing background only: {e}")
     
-    # Convert RGBA to RGB if necessary
-    if album_cover.mode == 'RGBA':
-        # Create a white background for transparent images
-        rgb_cover = Image.new('RGB', album_cover.size, (255, 255, 255))
-        rgb_cover.paste(album_cover, mask=album_cover.split()[3] if len(album_cover.split()) == 4 else None)
-        album_cover = rgb_cover
-    
-    # Scale album cover to full height while maintaining aspect ratio
-    cover_height = HEIGHT
-    cover_aspect_ratio = album_cover.width / album_cover.height
-    cover_width = int(cover_height * cover_aspect_ratio)
-    album_cover = album_cover.resize((cover_width, cover_height), Image.LANCZOS)
-    
-    # Position album cover horizontally centered
-    cover_x = (WIDTH - cover_width) // 2
-    cover_y = 0
-    img.paste(album_cover, (cover_x, cover_y))
     draw = ImageDraw.Draw(img)
     
     # Load and place NPO Radio 2 logo in top right
@@ -101,7 +117,7 @@ def create_now_playing_image(artist, title, cover_url, output_path=None):
         radio2_logo_y = 80
         img.paste(radio2_logo, (radio2_logo_x, radio2_logo_y), radio2_logo if radio2_logo.mode == 'RGBA' else None)
     except Exception as e:
-        print(f"Warning: Could not load NPO Radio 2 logo: {e}")
+        logging.warning(f"Could not load NPO Radio 2 logo: {e}")
     
     # Load and place logo in bottom left (20% bigger)
     logo_width = 600  # Increased from 500 (20% bigger)
@@ -120,7 +136,7 @@ def create_now_playing_image(artist, title, cover_url, output_path=None):
         logo_y = HEIGHT - logo_height - bottom_padding
         img.paste(logo, (logo_x, logo_y), logo if logo.mode == 'RGBA' else None)
     except Exception as e:
-        print(f"Warning: Could not load logo: {e}")
+        logging.warning(f"Could not load logo: {e}")
     
     # Add text in the red bar
     text = f"{artist} - {title}"
@@ -142,7 +158,7 @@ def create_now_playing_image(artist, title, cover_url, output_path=None):
                     # macOS Helvetica regular
                     font = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", 85)
                 except Exception:
-                    print("Warning: Could not load TrueType font, using default")
+                    logging.warning("Could not load TrueType font, using default")
                     font = ImageFont.load_default()
     
     # Get text bounding box to calculate bar height

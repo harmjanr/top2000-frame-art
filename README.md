@@ -6,6 +6,7 @@ Display NPO Radio 2 now playing artwork on your Samsung Frame TV as a Home Assis
 
 - Monitors NPO Radio 2 for currently playing tracks
 - Fetches album artwork from Last.fm
+- Shows the background with artist and title when no artwork is found
 - Generates beautiful composite images with station branding
 - Automatically uploads to Samsung Frame TV
 - Configurable check interval, last.fm API key and Frame TV IP Address
@@ -40,7 +41,7 @@ Before starting the addon, configure it:
 ### Step 5: View Logs
 
 - Click on the **Log** tab to see the addon's output
-- You should see messages about tracks being detected and uploaded
+- Only warnings and errors are logged, so an empty log means everything is working
 
 ## Requirements
 

@@ -1,3 +1,4 @@
+import logging
 import requests
 import os
 
@@ -33,18 +34,15 @@ def get_track_cover(artist, track):
         
         # Check if track info exists
         if "track" not in data:
-            print(f"No track info found for artist: {artist}, track: {track}")
             return None
         
         # Extract album and images
         track_data = data["track"]
         if "album" not in track_data:
-            print(f"No album info found for track: {track} by {artist}")
             return None
         
         album_data = track_data["album"]
         if "image" not in album_data or len(album_data["image"]) == 0:
-            print(f"No album cover found for track: {track} by {artist}")
             return None
         
         # Find the extralarge image
@@ -52,12 +50,10 @@ def get_track_cover(artist, track):
             if img["size"] == "extralarge":
                 image_url = img["#text"]
                 if image_url:
-                    print(f"Found album cover for {artist} - {track}")
                     return image_url
         
-        print(f"No extralarge image found for track: {track} by {artist}")
         return None
         
     except Exception as e:
-        print(f"Error fetching album cover: {e}")
+        logging.error(f"Error fetching album cover: {e}")
         return None
